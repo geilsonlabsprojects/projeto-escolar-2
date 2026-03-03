@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Organizador de Projeto</title>
+    <!-- Bibliotecas da imagem via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Ajuste para evitar zoom automático em inputs no iOS */
+        input[type="text"], select {
+            font-size: 16px !important;
+        }
+        /* Checkbox personalizado maior para facilitar o toque no celular */
+        .large-checkbox {
+            width: 28px;
+            height: 28px;
+        }
+        /* Estilização do select para parecer um botão moderno */
+        .custom-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232563eb' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='org/19/9 5l7 7-7 7' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased">
+
+    <!-- Header Adaptado para Mobile -->
+    <header class="bg-blue-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-white p-1.5 rounded-lg text-blue-600">
+                        <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                    </div>
+                    <h1 class="text-xl font-bold tracking-tight">Meu Projeto</h1>
+                </div>
+                <div class="text-[10px] bg-blue-700 px-3 py-1 rounded-full opacity-90 flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    <span>02/03/26 - 16:48</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-4 pb-24">
+        <div class="flex flex-col gap-6">
+            
+            <!-- Seção de Controles (Turno e Seleção de Turma) -->
+            <section class="space-y-4">
+                <!-- Seletor de Turno -->
+                <div class="flex p-1 bg-slate-200 rounded-2xl" id="turno-selector">
+                    <button onclick="mudarTurno('Manhã')" id="btn-manha" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all bg-white text-blue-600 shadow-sm">Manhã</button>
+                    <button onclick="mudarTurno('Tarde')" id="btn-tarde" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all text-slate-500">Tarde</button>
+                </div>
+
+                <!-- Menu de Seleção de Turma (Dropdown) -->
+                <div class="relative">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 ml-2">Selecionar Turma</label>
+                    <select id="select-turma" onchange="selecionarTurma(this.value)" 
+                        class="custom-select w-full bg-white border-2 border-slate-200 rounded-2xl py-4 pl-4 pr-10 shadow-sm font-bold text-blue-600 outline-none focus:border-blue-500 transition-all">
+                        <!-- Turmas injetadas via JS -->
+                    </select>
+                </div>
+            </section>
+
+            <!-- Barra de Pesquisa -->
+            <section class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                </div>
+                <input type="text" id="inputPesquisa" oninput="filtrarAlunos()" placeholder="Procurar nome do aluno..." 
+                    class="w-full bg-white border-2 border-slate-200 rounded-2xl py-4 pl-12 pr-4 shadow-sm focus:border-blue-500 focus:ring-0 outline-none transition-all">
+            </section>
+
+            <!-- Lista de Alunos -->
+            <section>
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <span class="font-bold text-blue-800 text-sm flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span id="label-turma-atual">--</span>
+                        </span>
+                        <span id="total-alunos" class="text-xs font-medium text-slate-500">0 alunos</span>
+                    </div>
+
+                    <div id="lista-alunos" class="divide-y divide-slate-50">
+                        <!-- Lista injetada via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ações de Arquivo (Download/Upload) -->
+            <section class="grid grid-cols-2 gap-3">
+                <button onclick="exportarDados()" class="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 p-4 rounded-2xl active:bg-slate-100 transition-all">
+                    <i data-lucide="download" class="w-6 h-6 text-blue-600"></i>
+                    <span class="text-xs font-bold text-slate-600">Baixar Histórico</span>
+                </button>
+                <label class="flex flex-col items-center justify-center gap-2 bg-white border-2 border-slate-200 p-4 rounded-2xl active:bg-slate-100 transition-all cursor-pointer">
+                    <i data-lucide="upload" class="w-6 h-6 text-blue-600"></i>
+                    <span class="text-xs font-bold text-slate-600">Receber Dados</span>
+                    <input type="file" id="importFile" class="hidden" accept=".json" onchange="importarDados(event)">
+                </label>
+            </section>
+        </div>
+    </main>
+
+    <!-- Rodapé Fixo com Informação -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-slate-200 py-3 px-6 text-center text-[10px] text-slate-400">
+        Os dados salvos no seu celular podem ser exportados para outros.
+    </footer>
+
+    <script>
+        // Dados do Projeto com mais turmas para exemplo
+        const dadosBase = {
+            'Manhã': {
+                '1A': ['Ana Beatriz', 'Bruno Silva', 'Carlos Eduardo', 'Daniela Oliveira', 'Erik Souza'],
+                '1B': ['Fernanda Lima', 'Gabriel Santos', 'Heloísa Costa', 'Ícaro Nunes', 'Julia Rocha'],
+                '1C': ['Marcos Viana', 'Patrícia Gomes', 'Ricardo Luz'],
+                '1D': ['Sérgio Murilo', 'Tânia Mara'],
+                '1E': ['Vitor Hugo', 'Zilda Arns'],
+                '1F': ['Alice Paiva', 'Bernardo Silva']
+            },
+            'Tarde': {
+                '2A': ['Adriano Imperador', 'Bebeto Santos'],
+                '2B': ['Claudio Zoli', 'Dudu Nobre'],
+                '2C': ['Kevin Alves', 'Larissa Meireles', 'Marcos Paulo', 'Natália Ferreira', 'Otávio Luiz'],
+                '2D': ['Arthur Pontes', 'Beatriz Cavalcante', 'Caio Martins', 'Douglas Vieira', 'Elena Rodriguez', 'Felipe Guimarães', 'Giovanna Lins', 'Henrique Duarte'],
+                '2E': ['Igor Kanário', 'João Gomes'],
+                '2F': ['Luan Santana', 'Michel Teló'],
+                '2G': ['Nando Reis', 'Oscar Magrini'],
+                '2H': ['Paulo Ricardo', 'Quelynah']
+            }
+        };
+
+        // Estado Global
+        let turnoAtual = 'Manhã';
+        let turmaAtual = '1A';
+        let termoPesquisa = '';
+        let marcacoes = JSON.parse(localStorage.getItem('projeto_marcacoes')) || {};
+
+        function init() {
+            lucide.createIcons();
+            renderSelectTurmas();
+            renderAlunos();
+        }
+
+        function mudarTurno(novoTurno) {
+            turnoAtual = novoTurno;
+            document.getElementById('btn-manha').className = novoTurno === 'Manhã' ? 'flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all bg-white text-blue-600 shadow-sm' : 'flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all text-slate-500';
+            document.getElementById('btn-tarde').className = novoTurno === 'Tarde' ? 'flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all bg-white text-blue-600 shadow-sm' : 'flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all text-slate-500';
+            
+            turmaAtual = Object.keys(dadosBase[turnoAtual])[0];
+            document.getElementById('inputPesquisa').value = '';
+            termoPesquisa = '';
+            renderSelectTurmas();
+            renderAlunos();
+        }
+
+        function renderSelectTurmas() {
+            const select = document.getElementById('select-turma');
+            select.innerHTML = '';
+            const turmas = Object.keys(dadosBase[turnoAtual]);
+            
+            turmas.forEach(t => {
+                const option = document.createElement('option');
+                option.value = t;
+                option.text = `Turma ${t}`;
+                if (t === turmaAtual) option.selected = true;
+                select.appendChild(option);
+            });
+        }
+
+        function selecionarTurma(t) {
+            turmaAtual = t;
+            document.getElementById('inputPesquisa').value = '';
+            termoPesquisa = '';
+            renderAlunos();
+        }
+
+        function filtrarAlunos() {
+            termoPesquisa = document.getElementById('inputPesquisa').value.toLowerCase();
+            renderAlunos();
+        }
+
+        function toggleMarcacao(nomeAluno) {
+            const chave = `${turnoAtual}-${turmaAtual}-${nomeAluno}`;
+            marcacoes[chave] = !marcacoes[chave];
+            localStorage.setItem('projeto_marcacoes', JSON.stringify(marcacoes));
+            renderAlunos();
+        }
+
+        function renderAlunos() {
+            const lista = document.getElementById('lista-alunos');
+            let alunos = dadosBase[turnoAtual][turmaAtual] || [];
+            
+            document.getElementById('label-turma-atual').innerText = `${turnoAtual} - Turma ${turmaAtual}`;
+            
+            if (termoPesquisa) {
+                alunos = alunos.filter(a => a.toLowerCase().includes(termoPesquisa));
+            }
+
+            document.getElementById('total-alunos').innerText = `${alunos.length} na lista`;
+            
+            if (alunos.length === 0) {
+                lista.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm italic">Nenhum aluno encontrado.</div>`;
+                return;
+            }
+
+            lista.innerHTML = '';
+            alunos.forEach((aluno) => {
+                const chave = `${turnoAtual}-${turmaAtual}-${aluno}`;
+                const estaMarcado = marcacoes[chave] || false;
+                
+                const item = document.createElement('div');
+                item.className = `px-6 py-5 flex items-center justify-between active:bg-slate-50 transition-colors ${estaMarcado ? 'bg-blue-50/50' : ''}`;
+                
+                // Evento de clique na linha inteira
+                item.onclick = (e) => {
+                    if(e.target.type !== 'checkbox') toggleMarcacao(aluno);
+                };
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full ${estaMarcado ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'} flex items-center justify-center text-xs font-bold transition-all">
+                            ${aluno.charAt(0)}
+                        </div>
+                        <span class="font-bold text-sm ${estaMarcado ? 'text-blue-700' : 'text-slate-700'}">${aluno}</span>
+                    </div>
+                    <input type="checkbox" ${estaMarcado ? 'checked' : ''} class="large-checkbox rounded-lg border-slate-300 text-blue-600 focus:ring-0 transition-all pointer-events-none">
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        function exportarDados() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(marcacoes));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", `projeto_atualizado.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importarDados(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const novosDados = JSON.parse(e.target.result);
+                    marcacoes = {...marcacoes, ...novosDados};
+                    localStorage.setItem('projeto_marcacoes', JSON.stringify(marcacoes));
+                    renderAlunos();
+                    alert("Dados importados e sincronizados!");
+                } catch (err) {
+                    alert("Erro ao importar arquivo.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
